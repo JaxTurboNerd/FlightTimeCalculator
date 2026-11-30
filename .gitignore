@@ -1,0 +1,12 @@
+# Agent / AI tooling (local only)
+.agents/
+.claude/
+.zencoder/
+skills-lock.json
+
+# macOS
+.DS_Store
+
+# Xcode user-specific data
+xcuserdata/
+DerivedData/
