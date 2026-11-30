@@ -23,6 +23,13 @@ struct ContentView: View {
                 ButtonView(timeInput: $timeInput, isFocused: $isFocused, flightTimes: flightTime)
             }.padding()
         }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Button("Clear") { timeInput = "" }
+                Spacer()
+                Button("Done") { isFocused = false }
+            }
+        }
         .onTapGesture {
             isFocused = false
         }

@@ -29,13 +29,6 @@ struct TimeInputView: View {
                         timeInput = sanitized
                     }
                 }
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard, content: {
-                        Button("Clear") { timeInput = "" }
-                        Spacer()
-                        Button("Done") { isFocused = false }
-                    })
-                }
             Image(systemName: "airplane")
                 .font(.title2)
                 .accessibilityHidden(true)

@@ -39,6 +39,7 @@ struct ButtonView: View {
                 //Code to clear the text and result input:
                 timeInput = ""
                 flightTimes.calculateTimes(flightTime: "0.0")
+                isFocused = false //dismisses the keyboard
             }
             .frame(width: 140, height: 45)
             .font(.title3)
