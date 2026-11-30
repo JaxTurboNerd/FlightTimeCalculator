@@ -39,7 +39,7 @@ struct ThreePilotFlightCalc {
         return(time1, time2, time3)
     }
 }
-
+//Not used (yet..probably never)
 struct FourPilotTimeCalc {
     func calculateFlightTime(flightTime: Double) -> (time1: String, time2: String, time3: String, time4: String) {
         

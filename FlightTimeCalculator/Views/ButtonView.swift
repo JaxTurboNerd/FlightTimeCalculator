@@ -20,14 +20,12 @@ struct ButtonView: View {
         if timeInput == "" {
             alertText = "Please enter your flight time."
             showAlert = true
-            isFocused = true
             return false
         }
         guard time < 100.0 else {
             alertText = "Please enter a time less than 99.9"
             showAlert = true
             timeInput = ""
-            isFocused = true
             return false
         }
         return true
@@ -60,7 +58,16 @@ struct ButtonView: View {
             .clipShape(.rect(cornerRadius: 10))
             .shadow(color: colorScheme == .light ? .gray : .clear, radius: 2, x: 2, y: 2)
         }
-        .alert(alertText, isPresented: $showAlert){Button("OK", role: .cancel){}
+        .alert(alertText, isPresented: $showAlert) {
+            Button("OK", role: .cancel) {}
+        }
+        .onChange(of: showAlert) { _, isShowing in
+            guard !isShowing else { return }
+            //Defer until the alert has finished dismissing so the
+            //keyboard can be restored to the text field:
+            Task { @MainActor in
+                isFocused = true
+            }
         }
     }
 }
