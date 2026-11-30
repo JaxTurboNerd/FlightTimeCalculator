@@ -42,4 +42,22 @@ final class FlightTimeCalculatorUITests: XCTestCase {
 //        }
 //    }
 
+    @MainActor
+    func testEmptyCalculateRefocusesKeyboardAfterOK() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let field = app.textFields["Flight time"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+
+        app.buttons["Calculate"].tap()
+
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        alert.buttons["OK"].tap()
+
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    }
 }

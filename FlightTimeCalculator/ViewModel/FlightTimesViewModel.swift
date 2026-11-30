@@ -5,57 +5,29 @@
 //  Created by Gregory Boyd on 10/24/24.
 //
 import Foundation
-import SwiftUI
+import Observation
 
-final class FlightTimesViewModel: ObservableObject {
-    @Published var pilotTimes = [Pilot(pic: "0.0", sic: "0.0", crew: "0.0"), Pilot(pic: "0.0", sic: "0.0", crew: "0.0"), Pilot(pic: "0.0", sic: "0.0", crew: "0.0")]
-    
-    func calculateTimes(flightTime: String){
-        
+@MainActor
+@Observable
+final class FlightTimesViewModel {
+    var pilotTimes = [
+        Pilot(pic: "0.0", sic: "0.0", crew: "0.0"),
+        Pilot(pic: "0.0", sic: "0.0", crew: "0.0"),
+        Pilot(pic: "0.0", sic: "0.0", crew: "0.0")
+    ]
+
+    private let calculator = ThreePilotFlightCalc()
+
+    func calculateTimes(flightTime: String) {
         //Need to cast flightTime: String to Double:
-         let doubleTime = Double(flightTime) ?? 0.0
-        
-        //convert flightTime to type Int
-        let intFlightTime = Int(doubleTime * 10)
-        
-        var intTime1 = intFlightTime/3
-        var intTime2 = intFlightTime/3
-        let intTime3 = intFlightTime/3
-        
-        var sumTime = intTime1 + intTime2 + intTime3
-        
-        //adjust each time by 1 if necessary
-        if sumTime < intFlightTime {
-            intTime1 += 1
-            sumTime = intTime1 + intTime2 + intTime3
-            
-            if sumTime < intFlightTime {
-                intTime2 += 1
-                sumTime = intTime1 + intTime2 + intTime3
-            }
-        }
-        
-        //Convert to String to drop trailing zeros
-        let time1 = String(Double(intTime1)/10)
-        let time2 = String(Double(intTime2)/10)
-        let time3 = String(Double(intTime3)/10)
-        
+        let doubleTime = Double(flightTime) ?? 0.0
+
+        let (time1, time2, time3) = calculator.calculateFlightTime(flightTime: doubleTime)
+
         let pilotOne = Pilot(pic: time1, sic: time2, crew: time3)
         let pilotTwo = Pilot(pic: time2, sic: time3, crew: time1)
         let pilotThree = Pilot(pic: time3, sic: time1, crew: time2)
-        
-        pilotTimes = [pilotOne, pilotTwo, pilotThree]
-    }
-}
 
-//not being used:
-final class NumbersOnly: ObservableObject {
-    @Published var inputValue = "" {
-        didSet {
-            let filtered = inputValue.filter {$0.isNumber} //need to filter decimal
-            if inputValue != filtered {
-                inputValue = filtered
-            }
-        }
+        pilotTimes = [pilotOne, pilotTwo, pilotThree]
     }
 }
