@@ -8,9 +8,8 @@
 import SwiftUI
 
 struct FlightTimeView: View {
-    //connects to the published viewModel variable:
-    @ObservedObject var flightTimes: FlightTimesViewModel
-    
+    let flightTimes: FlightTimesViewModel
+
     var body: some View {
         Grid{
             GridRow{
@@ -20,57 +19,30 @@ struct FlightTimeView: View {
                 Text("Crew").font(.title2).foregroundStyle(Color("textColor"))
             }
             Divider()
-            GridRow{
-                Text("Pilot 1:")
-                    .font(.title2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[0].pic).font(.title3).foregroundStyle(Color("textColor"))               .lineLimit(1)
-                   .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[0].sic).font(.title3).foregroundStyle(Color("textColor"))                 .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[0].crew).font(.title3).foregroundStyle(Color("textColor"))                .lineLimit(1)
-                    .minimumScaleFactor(0.70)
+            ForEach(Array(flightTimes.pilotTimes.enumerated()), id: \.element.id) { index, pilot in
+                GridRow{
+                    Text("Pilot \(index + 1):")
+                        .font(.title2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.70)
+                    Text(pilot.pic)
+                        .font(.title3)
+                        .foregroundStyle(Color("textColor"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.70)
+                    Text(pilot.sic)
+                        .font(.title3)
+                        .foregroundStyle(Color("textColor"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.70)
+                    Text(pilot.crew)
+                        .font(.title3)
+                        .foregroundStyle(Color("textColor"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.70)
+                }
+                .padding(10)
             }
-            .padding(10)
-            GridRow{
-                Text("Pilot 2:")
-                    .font(.title2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[1].pic).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[1].sic).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[1].crew).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-            }
-            .padding(10)
-            GridRow{
-                Text("Pilot 3:")
-                    .font(.title2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[2].pic).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[2].sic).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-                Text(flightTimes.pilotTimes[2].crew).font(.title3)
-                    .foregroundStyle(Color("textColor"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.70)
-            }
-            .padding(10)
             Divider()
         }
         .padding()

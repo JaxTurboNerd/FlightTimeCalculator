@@ -9,10 +9,8 @@ import SwiftUI
 
 struct TimeInputView: View {
     @Binding var timeInput: String
-    @State private var showAlert = false
-    @State private var alertText = ""
     @FocusState.Binding var isFocused: Bool
-    
+
     var body: some View {
         HStack{
             Text("Flight Time: ")
@@ -24,51 +22,51 @@ struct TimeInputView: View {
                 .foregroundStyle(Color("textColor"))
                 .keyboardType(.decimalPad)
                 .focused($isFocused)
-                .onChange(of: timeInput){newValue in
-                    //Pretty sure the regex in the function does not work
-                    //as intended.  Most of the validation is from the if
-                    //statements below
-                    if !isValidNumber(newValue) {
-                        // Prefix sets the total allowed characters
-                        timeInput = String(newValue.prefix(4).filter { $0.isNumber || $0 == "." })
+                .accessibilityLabel("Flight time")
+                .onChange(of: timeInput) { _, newValue in
+                    let sanitized = sanitize(newValue)
+                    if sanitized != newValue {
+                        timeInput = sanitized
                     }
-                    //Allow only one decimal character:
-                    if newValue.components(separatedBy: ".").count > 2 {
-                        timeInput = String(newValue.dropLast())
-                    }
-                    //Allow only 1 digit after the decimal:
-                    if newValue.components(separatedBy: ".").count >= 2 {
-                        //use the second index of the components array  to check the decimals:
-                        let decimals = newValue.components(separatedBy: ".")[1]
-                        if decimals.count >= 2 {
-                            timeInput = String(newValue.dropLast())
-                        }
-                    }
-                    
-//                    if !timeIsValid {
-//                        timeInput = "0.0"
-//                    }
                 }
                 .toolbar {
                     ToolbarItemGroup(placement: .keyboard, content: {
-                        Button(action: {timeInput = ""}, label: {Text("Clear")}
-                        )
+                        Button("Clear") { timeInput = "" }
                         Spacer()
-                        Button(action: {self.dismissKeyboard()},
-                               label: {Text("Done")}
-                        )
+                        Button("Done") { isFocused = false }
                     })
                 }
-                .alert(alertText, isPresented: $showAlert){Button("OK", role: .cancel){}
-                }
-            Image(systemName: "airplane").font(.title2)
+            Image(systemName: "airplane")
+                .font(.title2)
+                .accessibilityHidden(true)
         }
     }
-    func isValidNumber(_ input: String) -> Bool {
-            let regex = #"^\d{0,2}(\.[0-9]{0,1})?$"#
-            return input.range(of: regex, options: .regularExpression) != nil
+
+    /// Allows at most two whole-number digits, a single decimal point,
+    /// and one digit after the decimal point (e.g. "99.9").
+    private func sanitize(_ input: String) -> String {
+        var result = ""
+        var hasDecimalPoint = false
+        var decimalDigits = 0
+
+        for character in input {
+            if character == "." {
+                guard !hasDecimalPoint else { continue }
+                hasDecimalPoint = true
+                result.append(character)
+            } else if character.isNumber {
+                if hasDecimalPoint {
+                    guard decimalDigits < 1 else { continue }
+                    decimalDigits += 1
+                } else {
+                    guard result.count < 2 else { continue }
+                }
+                result.append(character)
+            }
+            if result.count == 4 { break }
         }
-    
+        return result
+    }
 }
 
 #Preview {

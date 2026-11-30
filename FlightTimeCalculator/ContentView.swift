@@ -8,12 +8,11 @@
 import SwiftUI
 
 struct ContentView: View {
-    //@Environment(\.colorScheme) var colorScheme
-    @State var timeInput = ""
-    @FocusState var isFocused: Bool
-    //This passes the state of the observed object:
-    @StateObject var flightTime = FlightTimesViewModel()
-    
+    @State private var timeInput = ""
+    @FocusState private var isFocused: Bool
+    //This owns the observed model:
+    @State private var flightTime = FlightTimesViewModel()
+
     var body: some View {
         //Z stack with background styling:
         ZStack {
@@ -25,13 +24,13 @@ struct ContentView: View {
             }.padding()
         }
         .onTapGesture {
-            self.dismissKeyboard()
+            isFocused = false
         }
     }
 }
 
 struct BackgroundView: View {
-    
+
     var body: some View {
         Color("lightGrey")//custom color with dark mode support
             .ignoresSafeArea(.all)
@@ -39,5 +38,5 @@ struct BackgroundView: View {
 }
 
 #Preview {
-    ContentView(timeInput: "5.5")
+    ContentView()
 }
